@@ -34,6 +34,8 @@
   input, select, textarea { font-size: 16px; }
 }
 @layer components {
+  /* Lets a single column shrink to the screen. The default grows with long truncated text. grid-cols-* still wins. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
   .card { @apply rounded-2xl border border-line bg-card; }
   .field { @apply w-full rounded-xl border border-line bg-card px-3 py-2.5; }
   .btn { @apply min-h-11 rounded-xl bg-leaf px-4 py-2.5 font-medium text-onleaf transition-opacity disabled:opacity-50; }
