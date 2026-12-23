@@ -10,7 +10,7 @@ test('long lists and names never make a page wider than the phone', async ({ bro
   await phone.getByLabel('Password').fill(PASSWORD);
   await button(phone, 'Create account').click();
   await expect(phone.getByRole('navigation')).toBeVisible();
-  // Sent in one request, because filling in the form 12 times is too slow for GitHub's machine
+  // Sent in one request, which is much faster than filling in the form 12 times
   await phone.evaluate(async (long) => {
     const at = Date.now();
     const id = (n: number) => `019b0000-0000-7000-8000-${String(n).padStart(12, '0')}`;
