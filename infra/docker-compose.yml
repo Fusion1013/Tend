@@ -1,0 +1,52 @@
+name: tend
+x-app: &app
+  image: tend:local
+  env_file: .env
+  environment: &env
+    PORT: 3000
+    NTFY_URL: http://ntfy:80
+    TZ: ${TZ:-Europe/Stockholm}
+  init: true
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app
+    build: ..
+    container_name: tend-app
+    ports: ["${BIND_ADDR:-127.0.0.1}:${APP_PORT:-3100}:3000"]
+    volumes: [app_data:/data]
+    mem_limit: 512m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      start_period: 20s
+      start_interval: 1s
+  worker:
+    <<: *app
+    container_name: tend-worker
+    command: ["node", "dist/worker.js"]
+    volumes: [app_data:/data, ./backups:/backups]
+    mem_limit: 256m
+    cpus: 0.25
+    depends_on:
+      app: { condition: service_healthy }
+  ntfy:
+    image: binwiederhier/ntfy:v2.39.0
+    container_name: tend-ntfy
+    command: serve
+    ports: ["${BIND_ADDR:-127.0.0.1}:${NTFY_PORT:-3101}:80"]
+    environment:
+      NTFY_BASE_URL: ${NTFY_PUBLIC_URL:?run setup.sh first}
+      # Needed for instant delivery to iPhones. Only a message id is sent there, never the text.
+      NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
+      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_BEHIND_PROXY: "true"
+    volumes: [ntfy_data:/var/lib/ntfy]
+    mem_limit: 128m
+    restart: unless-stopped
+
+volumes: { app_data: {}, ntfy_data: {} }

@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-leaf: var(--leaf);
+  --color-onleaf: var(--onleaf);
+  --color-amber: var(--amber);
+  --color-grass: var(--grass);
+}
+:root {
+  color-scheme: light dark;
+  --bg: #f6f3ea; --card: #fffdf7; --ink: #2f3a32; --soft: #667066; --line: #e2ddcf;
+  --leaf: #4f7457; --onleaf: #fffdf7; --amber: #a8652a;
+  --grass: #e3e9d6; --soil: #b59a7c; --stem: #6f9474; --weed: #a3a36a; --glass: #f3f8f3; --pot: #c78f68;
+  --petal0: #d98f86; --petal1: #dcb55f; --petal2: #a792c0; --petal3: #e6e0cf; --petal4: #8faecb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b231e; --card: #243029; --ink: #e6e8dd; --soft: #a5b0a5; --line: #35433a;
+    --leaf: #93bb98; --onleaf: #16201a; --amber: #dca46d;
+    --grass: #27382c; --soil: #6d5a47; --stem: #7fa885; --weed: #8c8c58; --glass: #31453a; --pot: #a8744f;
+    --petal0: #c98279; --petal1: #cfa957; --petal2: #a08bbb; --petal3: #d8d3c4; --petal4: #86a5c2;
+  }
+}
+@layer base {
+  body { @apply bg-bg text-ink antialiased; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+  /* iOS zooms in on inputs below 16px */
+  input, select, textarea { font-size: 16px; }
+}
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-card; }
+  .field { @apply w-full rounded-xl border border-line bg-card px-3 py-2.5; }
+  .btn { @apply min-h-11 rounded-xl bg-leaf px-4 py-2.5 font-medium text-onleaf transition-opacity disabled:opacity-50; }
+  .chip { @apply min-h-11 rounded-full border border-line px-4 py-2 transition-colors aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-onleaf; }
+  .btn-quiet { @apply min-h-11 rounded-xl border border-line px-4 py-2.5 transition-opacity disabled:opacity-50; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+@media print {
+  body:has(dialog[open]) #root > :not(dialog) { display: none; }
+  dialog[open] { position: absolute; inset: 0 0 auto; margin: 0; max-height: none; max-width: none; overflow: visible; background: #fff; }
+  dialog[open]::backdrop { display: none; }
+  body { background: #fff; }
+  dialog[open] h2, dialog[open] h2 + button { display: none; }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "tend",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,worker,web \"npm run dev -w @tend/server\" \"npm run worker -w @tend/server\" \"npm run dev -w @tend/web\"",
+    "build": "npm run build -w @tend/web && npm run build -w @tend/server",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.12"
+  }
+}

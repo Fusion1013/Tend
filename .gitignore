@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+.dev-data/
+infra/backups/
+test-results/
+playwright-report/
+# personal input files (contain an address)
+data/

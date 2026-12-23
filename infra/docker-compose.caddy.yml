@@ -1,0 +1,6 @@
+# Added by setup.sh when Caddy runs in Docker: puts the app and ntfy on Caddy's network.
+services:
+  app: { networks: [default, caddy] }
+  ntfy: { networks: [default, caddy] }
+networks:
+  caddy: { external: true, name: "${CADDY_NETWORK}" }
