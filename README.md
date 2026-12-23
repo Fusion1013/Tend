@@ -20,7 +20,7 @@ Development data is in `.dev-data/`. After changing `apps/server/src/schema.ts`,
 
 ## Deploy
 
-On the server, with Docker and two subdomains (app and ntfy) pointing to it:
+For the full step-by-step guide, see [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md). In short, on a server with Docker and two subdomains (app and ntfy) pointing to it:
 
 1. Copy this folder to the server, without `node_modules`, `data` and `.dev-data`.
 2. Run the setup. The third argument is the Docker network your Caddy container is on (`docker network ls`). Leave it out if Caddy runs directly on the server.
@@ -43,35 +43,16 @@ On the server, with Docker and two subdomains (app and ntfy) pointing to it:
 
 `.github/workflows/deploy.yml` tests every push to `main` and every pull request. After a push to `main` passes, it copies the code to the server over SSH, builds it there and starts it. If the new version doesn't become healthy, the previous one is started again and the run fails.
 
-Set it up once:
+**Set it up once** with the step-by-step guide in [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md). It covers the server, the SSH key, Caddy and these GitHub settings (repository > Settings > Secrets and variables > Actions):
 
-1. **Make a key** just for this, on your PC. Press Enter twice for no passphrase.
-
-   ```powershell
-   ssh-keygen -t ed25519 -C tend-deploy -f "$HOME\.ssh\tend_deploy"
-   ```
-
-2. **Prepare the server.** The user needs `rsync`, access to Docker, and the public key (`tend_deploy.pub`) as a line in its `~/.ssh/authorized_keys`. Create the folder and make that user its owner, for example `sudo mkdir -p /opt/tend && sudo chown deploy /opt/tend`. Access to Docker is as powerful as root, so keep the private key safe.
-3. **Get the server's host key.** This way the pipeline only talks to your server. Add `-p <port>` if SSH isn't on port 22.
-
-   ```powershell
-   ssh-keyscan -t ed25519 your-server
-   ```
-
-   Compare its fingerprint with the one from `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server. To see the fingerprint of the scanned line, save it to a file and run `ssh-keygen -lf <file>`.
-4. **Fill in GitHub:** repository > Settings > Secrets and variables > Actions.
-
-   | Name | Kind | Value |
-   |---|---|---|
-   | `SSH_PRIVATE_KEY` | Secret | Everything in the file `tend_deploy` |
-   | `SSH_KNOWN_HOSTS` | Secret | The line from step 3 |
-   | `SSH_HOST` | Secret | The server's address, written exactly as in step 3 |
-   | `SSH_USER` | Secret | The user on the server |
-   | `SSH_PORT` | Variable | Only if it isn't 22 |
-   | `DEPLOY_PATH` | Variable | Only if it isn't `/opt/tend` |
-
-5. **Push to `main`.** The first run copies the code and then stops with "Tend isn't set up yet". Now run `setup.sh` on the server as in [Deploy](#deploy), from step 2. It shows passwords, so it doesn't run in the pipeline.
-6. In GitHub, choose **Re-run failed jobs**. From now on every push to `main` is deployed.
+| Name | Kind | Value |
+|---|---|---|
+| `SSH_PRIVATE_KEY` | Secret | The private key, in OpenSSH format |
+| `SSH_KNOWN_HOSTS` | Secret | The server's host key line |
+| `SSH_HOST` | Secret | The server's address, the same as in the host key line |
+| `SSH_USER` | Secret | The user on the server |
+| `SSH_PORT` | Variable | Only if it isn't 22 |
+| `DEPLOY_PATH` | Variable | Only if it isn't `/opt/tend` |
 
 Ports and addresses stay in `infra/.env` on the server. The pipeline never changes that file or `infra/backups`, but it removes other files in the folder that aren't in the repository. If Tend already runs in another folder, set `DEPLOY_PATH` to that one.
 

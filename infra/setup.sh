@@ -10,6 +10,7 @@ app_url=${1%/}; ntfy_url=${2%/}; network=${3:-}
 for u in "$app_url" "$ntfy_url"; do
   [[ $u =~ ^https?://[^/]+$ ]] || { echo "Not a valid address: $u"; exit 1; }
 done
+docker info >/dev/null 2>&1 || { echo "This user can't use Docker. Is it in the docker group? Log in again after adding it."; exit 1; }
 if [ -n "$network" ]; then
   docker network inspect "$network" >/dev/null 2>&1 || { echo "Docker network '$network' not found. See: docker network ls"; exit 1; }
 fi
